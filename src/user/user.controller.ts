@@ -11,8 +11,13 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UserService } from './user.service';
+import { User as UserModel } from 'src/generated/prisma/client';
+
 @Controller('user')
 export class UserController {
+  constructor(private readonly userService: UserService) {}
+
   @Get()
   findAll(@Query() params: any) {
     return [params, 'user'];
@@ -22,12 +27,8 @@ export class UserController {
     return { id };
   }
   @Post()
-  createUser(@Body() createUserDto: CreateUserDto) {
-    return {
-      name: createUserDto.name,
-      email: createUserDto.email,
-      password: createUserDto.password || '',
-    };
+  createUser(@Body() createUserDto: CreateUserDto): Promise<UserModel> {
+    return this.userService.createUser(createUserDto);
   }
   @Put(':id')
   updateUser(@Param('id') id: string, @Body() updateUserDto: CreateUserDto) {
